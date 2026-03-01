@@ -242,8 +242,20 @@ async function importLabelsets() {
   log(`Labelsets import response: ${JSON.stringify(result)}`);
 
   // Optional confirmation checks (based on your Edge Function output)
-  if (result && result.unmatched_posts && Array.isArray(result.unmatched_posts) && result.unmatched_posts.length > 0) {
-    throw new Error(`Some labelsets did not match posts. unmatched_posts count = ${result.unmatched_posts.length}`);
+  if (
+    result &&
+    Array.isArray(result.unmatched_posts) &&
+    result.unmatched_posts.length > 0
+  ) {
+    log("⚠ Some labelsets did NOT match posts and were NOT inserted:");
+    log(`Total unmatched: ${result.unmatched_posts.length}`);
+  
+    result.unmatched_posts.forEach((content, index) => {
+      log(`${index + 1}. ${content}`);
+    });
+  
+    // Stop execution but keep logs visible
+    throw new Error("Labelsets import incomplete. See unmatched posts above.");
   }
 
   log("Labelsets import complete.");
